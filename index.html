@@ -1,40 +1,82 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>FollowX</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<style>body{font-family:system-ui;background:#f8fafc;max-width:480px;margin:auto;padding:14px}.c{background:#fff;border:1px solid #e2e8f0;border-radius:14px;padding:14px;margin:10px 0}input,select,button{width:100%;box-sizing:border-box;padding:12px;margin:5px 0;border-radius:10px;border:1px solid #cbd5e1;font-size:15px}button{background:#2563eb;color:#fff;border:0;font-weight:700}code{word-break:break-all}a{display:block;text-align:center;padding:10px}</style></head><body>
-<h2>🔄 FollowX</h2><div id="app">...</div>
+<style>
+:root{--bg:#0b1020;--card:#151c33;--line:#26304f;--tx:#eef1fb;--mut:#8f9ac0;--a:#7c5cff;--b:#22d3ee}
+*{box-sizing:border-box;margin:0}body{font-family:system-ui,sans-serif;background:var(--bg);color:var(--tx);max-width:480px;margin:auto;padding:16px 16px 96px;min-height:100vh}
+h2{font-size:22px;margin:4px 0 16px}h3{font-size:17px;margin-bottom:10px}p{color:var(--mut);margin:6px 0;line-height:1.7}
+.c{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:18px;margin-bottom:14px}
+input,select,button{font:inherit;width:100%;padding:14px;margin:6px 0;border-radius:14px;border:1px solid var(--line);background:#0f1529;color:var(--tx)}
+input:focus,select:focus{outline:2px solid var(--a)}
+button,.go{background:linear-gradient(90deg,var(--a),#5b8cff);border:0;color:#fff;font-weight:700;cursor:pointer}
+button:disabled{opacity:.5}.ghost{background:none;border:1px solid var(--line);color:var(--mut)}
+.go{display:block;text-align:center;text-decoration:none;padding:14px;border-radius:14px;margin:6px 0}
+.hero{background:linear-gradient(135deg,var(--a),#2563eb 60%,var(--b));border:0}.hero b{display:block;font-size:40px}.hero span{opacity:.85}
+.pack{display:flex;justify-content:space-between;align-items:center;background:#0f1529;border:1px solid var(--line)}.pack em{font-style:normal;color:var(--b)}
+code{display:block;direction:ltr;word-break:break-all;background:#0f1529;padding:12px;border-radius:12px;margin:6px 0}
+nav{position:fixed;bottom:0;left:0;right:0;max-width:480px;margin:auto;display:flex;gap:6px;padding:10px;background:var(--card);border-top:1px solid var(--line)}
+nav button{margin:0;background:none;color:var(--mut)}nav button.on{background:var(--a);color:#fff}
+#toast{position:fixed;top:14px;left:16px;right:16px;max-width:448px;margin:auto;background:#fff;color:#111;padding:14px;border-radius:14px;text-align:center;display:none;z-index:9}
+
+body{background:radial-gradient(circle at 80% 0,#2a1b55 0,transparent 45%),radial-gradient(circle at 0 70%,#152a55 0,transparent 45%),var(--bg);background-attachment:fixed}
+.c{background:rgba(27,33,61,.75);border-color:#343d68;box-shadow:0 10px 30px #0006}
+.logo{text-align:center;font-weight:800;font-size:22px;margin:4px 0 16px;direction:ltr}.logo svg{display:block;width:64px;height:64px;margin:0 auto 4px}.logo i{font-style:normal;color:#8b7bff}
+.f{position:relative}.f input{padding-inline-end:46px}.f svg,.f .eye{position:absolute;inset-inline-end:14px;top:50%;transform:translateY(-50%);width:20px;height:20px;color:var(--mut)}
+.f .eye{width:auto;height:auto;margin:0;padding:0;background:none;inset-inline-end:10px}.f .eye svg{position:static;transform:none;display:block}
+svg{fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.hero{background:linear-gradient(145deg,#3b2a78,#1d2a55);border:1px solid #5b55b8;text-align:center}.hero .me{display:flex;align-items:center;gap:8px}
+.av{width:32px;height:32px;border-radius:50%;background:linear-gradient(135deg,var(--a),var(--b));display:grid;place-items:center;font-weight:700}
+.hero b{font-size:46px;margin-top:6px}.bar{height:7px;background:#ffffff22;border-radius:9px;margin:12px 0 8px;overflow:hidden}.bar u{display:block;height:100%;background:linear-gradient(90deg,var(--b),var(--a))}
+.row{display:flex;gap:12px;align-items:center;margin-bottom:8px}.ic{width:44px;height:44px;border-radius:12px;background:#0c1124;display:grid;place-items:center;flex:none}.ic svg{width:24px;height:24px}
+.out{background:#3a1c2e;border:1px solid #8a3550;color:#ff8a9a}
+nav button{display:flex;flex-direction:column;align-items:center;gap:3px;font-size:12px;padding:8px}nav svg{width:22px;height:22px}nav button.on{background:linear-gradient(135deg,#4c3aa8,#2f3f8f)}
+</style></head><body>
+<!-- fx-pro --><div id="toast" role="status"></div><div class="logo"><svg viewBox="0 0 64 64" style="stroke-width:7" aria-hidden="true"><defs><linearGradient id="g" x1="0" y1="0" x2="64" y2="64" gradientUnits="userSpaceOnUse"><stop stop-color="#a855f7"/><stop offset="1" stop-color="#22d3ee"/></linearGradient></defs><path stroke="url(#g)" d="M12 12 52 52M52 12 12 52M40 10h14v14M24 54H10V40"/></svg>Follow<i>X</i></div><div id="app">...</div>
 <script>
 const URL_='https://pjdyadpqxwirshybudyq.supabase.co', KEY='sb_publishable_eGDiTqLoJbvAH7HFvif63Q_T428aWIi';
 const db=supabase.createClient(URL_,KEY), app=document.getElementById('app');
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
-async function run(p){const {data,error}=await p;if(error){alert(error.message);throw error}return data}
+let tab='earn', tt;
+const ic=d=>`<svg viewBox="0 0 24 24" aria-hidden="true">${d}</svg>`;
+const I={mail:ic('<rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/>'),eye:ic('<path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>'),user:ic('<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/>'),tiktok:ic('<path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/>'),instagram:ic('<path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/>'),earn:ic('<circle cx="12" cy="12" r="9"/><path d="M15 9c-1-2-6-2-6 0s6 2 6 5-5 2-6 0M12 6v12"/>'),order:ic('<path d="M3 4h2l2 12h11l2-8H6"/><circle cx="9" cy="20" r="1"/><circle cx="17" cy="20" r="1"/>'),shop:ic('<path d="M6 3h12l4 6-10 12L2 9zM2 9h20"/>')};
+const field=(id,ph,i,type='text')=>`<div class="f"><input id="${id}" type="${type}" placeholder="${ph}" aria-label="${ph}">${i}</div>`;
+function eye(){const p=document.getElementById('p');p.type=p.type==='password'?'text':'password'}
+function say(m){const t=document.getElementById('toast');t.textContent=m;t.style.display='block';clearTimeout(tt);tt=setTimeout(()=>t.style.display='none',4000)}
+async function run(p){const {data,error}=await p;if(error){say(error.message);throw error}return data}
+const names={tiktok:'تيك توك',instagram:'انستقرام'};
+function go(t){tab=t;show()}
 async function show(){
  const {data:{session}}=await db.auth.getSession();
- if(!session){app.innerHTML=`<div class="c"><input id="u" placeholder="اسم المستخدم (للتسجيل)"><input id="t" placeholder="يوزر تيك توك"><input id="i" placeholder="يوزر انستقرام"><input id="e" type="email" placeholder="الإيميل"><input id="p" type="password" placeholder="كلمة المرور"><button onclick="auth(0)">دخول</button><button onclick="auth(1)">حساب جديد</button></div>`;return}
+ if(!session){app.innerHTML=`<div class="c"><h3>مرحباً بك</h3><p>ادخل إلى حسابك، أو أنشئ حساباً جديداً.</p>${field('e','الإيميل',I.mail,'email')}${field('p','كلمة المرور',`<button type="button" class="eye" aria-label="إظهار كلمة المرور" onclick="eye()">${I.eye}</button>`,'password')}<button onclick="auth(0)">دخول</button></div><div class="c"><h3>حساب جديد؟</h3><p>املأ الإيميل وكلمة المرور أعلاه، ثم:</p>${field('u','اسم المستخدم',I.user)}${field('t','يوزر تيك توك',I.tiktok)}${field('i','يوزر انستقرام',I.instagram)}<button class="ghost" onclick="auth(1)">إنشاء الحساب</button></div>`;return}
  const me=await run(db.from('fx_profiles').select('*').single());
- const task=(await run(db.rpc('fx_next_task')))[0];
- const packs=await run(db.from('fx_packs').select('*').order('id'));
- const link=task?(task.platform==='tiktok'?'https://www.tiktok.com/@':'https://www.instagram.com/')+encodeURIComponent(task.target):'';
- app.innerHTML=`<div class="c">@${esc(me.username)} — <b>${me.points}</b> نقطة</div>
- <div class="c"><b>💰 اكسب</b>${task?`<p>${task.kind==='follow'?'تابع':'أعجب بحساب'} @${esc(task.target)} (${esc(task.platform)})</p><a href="${link}" target="_blank" rel="noopener">① افتح الحساب</a><button onclick="claim(${task.id})">② أكملت</button>`:'<p>لا توجد مهام</p>'}</div>
- <div class="c"><b>📈 اطلب</b><select id="pl"><option value="tiktok">تيك توك</option><option value="instagram">انستقرام</option></select><select id="k"><option value="follow">متابعين</option><option value="like">إعجابات</option></select><input id="tg" placeholder="اليوزر بدون @"><input id="q" type="number" value="5" min="1" max="100"><button onclick="order()">اطلب (10 نقاط للواحد)</button></div>
- <div class="c"><b>💎 المتجر</b>${packs.map(p=>`<button onclick="buy(${p.id})">${esc(p.name)}: ${p.points} نقطة = ${p.price_ton} TON</button>`).join('')}<div id="pay"></div></div>
- <button onclick="db.auth.signOut().then(show)">خروج</button>`;
+ let body='';
+ if(tab==='earn'){
+  const task=(await run(db.rpc('fx_next_task')))[0];
+  const link=task?(task.platform==='tiktok'?'https://www.tiktok.com/@':'https://www.instagram.com/')+encodeURIComponent(task.target):'';
+  body=task?`<div class="c"><div class="row"><div class="ic">${I[task.platform]||''}</div><div><h3 style="margin:0">${task.kind==='follow'?'تابع':'أعجب بحساب'} @${esc(task.target)}</h3><p style="margin:0">${names[task.platform]||''} · المكافأة +10 نقاط</p></div></div><a class="go" href="${link}" target="_blank" rel="noopener">① افتح الحساب</a><button class="ghost" onclick="claim(${task.id})">② أكملت</button></div>`:'<div class="c"><h3>لا توجد مهام الآن</h3><p>عد لاحقاً.</p></div>';
+ } else if(tab==='order'){
+  body=`<div class="c"><h3>اطلب</h3><select id="pl"><option value="tiktok">تيك توك</option><option value="instagram">انستقرام</option></select><select id="k"><option value="follow">متابعين</option><option value="like">إعجابات</option></select><input id="tg" placeholder="اليوزر بدون @"><input id="q" type="number" value="5" min="1" max="100"><button onclick="order()">إرسال الطلب</button><p>التكلفة: 10 نقاط للواحد</p></div>`;
+ } else {
+  const packs=await run(db.from('fx_packs').select('*').order('id'));
+  body=`<div class="c"><h3>المتجر</h3>${packs.map(p=>`<button class="pack" onclick="buy(${p.id})"><span>${esc(p.name)} · ${p.points} نقطة</span><em>${p.price_ton} TON</em></button>`).join('')}<div id="pay"></div></div>`;
+ }
+ const nav=[['earn','اكسب'],['order','اطلب'],['shop','المتجر']].map(([k,n])=>`<button class="${tab===k?'on':''}" onclick="go('${k}')">${I[k]}${n}</button>`).join('');
+ app.innerHTML=`<div class="c hero"><div class="me"><span class="av">${esc(me.username[0]||'?')}</span><span>@${esc(me.username)}</span></div><b>${me.points}</b><span>نقطة</span><div class="bar"><u style="width:${(me.points%500)/5}%"></u></div><span>المستوى ${Math.floor(me.points/500)+1}</span></div>${body}<button class="out" onclick="db.auth.signOut().then(show)">تسجيل الخروج</button><nav>${nav}</nav>`;
 }
 const v=id=>document.getElementById(id).value.trim();
 async function auth(isNew){
  const c={email:v('e'),password:v('p')};
  const d=await run(isNew?db.auth.signUp({...c,options:{data:{username:v('u'),tiktok:v('t'),instagram:v('i')}}}):db.auth.signInWithPassword(c));
- if(!d.session)alert('أكّد الإيميل ثم ادخل');show();
+ if(!d.session)say('أكّد الإيميل ثم ادخل');show();
 }
 async function claim(id){await run(db.rpc('fx_claim',{p_task:id}));show()}
-async function order(){await run(db.rpc('fx_create_task',{p_platform:v('pl'),p_kind:v('k'),p_target:v('tg').replace('@',''),p_qty:+v('q')}));alert('تم');show()}
+async function order(){await run(db.rpc('fx_create_task',{p_platform:v('pl'),p_kind:v('k'),p_target:v('tg').replace('@',''),p_qty:+v('q')}));say('تم');show()}
 async function buy(id){
  const o=await run(db.rpc('fx_order',{p_pack:id}));
  const s=await run(db.from('fx_settings').select('wallet').single());
  const nano=Math.round(o.price_ton*1e9);
  document.getElementById('pay').innerHTML=`<p>أرسل <b>${o.price_ton} TON</b> إلى:</p><code>${esc(s.wallet)}</code><p>التعليق (إجباري): <b>FX-${o.id}</b></p><a href="ton://transfer/${s.wallet}?amount=${nano}&text=FX-${o.id}">افتح المحفظة</a><button onclick="verify(${o.id})">دفعت — تحقق</button>`;
 }
-async function verify(id){const ok=await run(db.rpc('fx_verify',{p_order:id}));if(ok){alert('تمت إضافة النقاط');show()}else alert('لم تظهر المعاملة بعد، انتظر دقيقة ثم أعد المحاولة')}
+async function verify(id){const ok=await run(db.rpc('fx_verify',{p_order:id}));if(ok){say('تمت إضافة النقاط');show()}else say('لم تظهر المعاملة بعد، انتظر دقيقة ثم أعد المحاولة')}
 show();
 </script></body></html>
