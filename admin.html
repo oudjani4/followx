@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>FollowX Admin</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>body{font-family:system-ui;padding:12px;background:#f8fafc}button,input{padding:10px;margin:4px;border-radius:8px;border:1px solid #cbd5e1}.c{background:#fff;border:1px solid #e2e8f0;border-radius:12px;padding:10px;margin:8px 0;word-break:break-all}</style></head><body>
+<h2>🔐 لوحة الإدارة</h2>
+<div id="login"><input id="e" type="email" placeholder="الإيميل"><input id="p" type="password" placeholder="كلمة المرور"><button onclick="login()">دخول</button></div>
+<div id="nav" hidden><button onclick="load('stats')">إحصاءات</button><button onclick="load('users')">مستخدمون</button><button onclick="load('orders')">طلبات</button><button onclick="load('tasks')">مهام</button></div><div id="out"></div>
+<script>
+const db=supabase.createClient('https://pjdyadpqxwirshybudyq.supabase.co','sb_publishable_eGDiTqLoJbvAH7HFvif63Q_T428aWIi'), $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+async function call(a,id=null,val=null){const {data,error}=await db.rpc('fx_admin',{p_action:a,p_id:id,p_val:val});if(error){alert(error.message);throw error}return data}
+async function login(){const {error}=await db.auth.signInWithPassword({email:$('e').value,password:$('p').value});if(error)return alert(error.message);start()}
+async function start(){await load('stats');$('login').hidden=true;$('nav').hidden=false}
+async function load(tab){
+ const d=await call(tab);
+ const btn=(t,a,id)=>`<button onclick="act('${a}','${id}','${tab}')">${t}</button>`;
+ $('out').innerHTML= tab==='stats'? Object.entries(d).map(([k,v])=>`<div class="c">${k}: <b>${v}</b></div>`).join('')
+ : d.map(r=>`<div class="c">${
+   tab==='users'?`${esc(r.username)} | ${r.points} نقطة ${r.banned?'🚫':''}<br>${btn(r.banned?'إلغاء الحظر':'حظر','ban',r.id)}${btn('تعديل النقاط','points',r.id)}`
+  :tab==='orders'?`#${r.id} | ${r.points} نقطة | ${r.price_ton} TON | ${r.status}<br>${r.status!=='paid'?btn('موافقة يدوية','approve',r.id):''}`
+  :`#${r.id} | ${esc(r.platform)} ${esc(r.kind)} @${esc(r.target)} | باقي ${r.remaining}<br>${btn('حذف','delete_task',r.id)}`}</div>`).join('')||'<p>لا شيء</p>';
+}
+async function act(a,id,tab){let val=null;if(a==='points'){val=prompt('النقاط الجديدة');if(val===null||val==='')return;val=+val}else if(!confirm('تأكيد؟'))return;await call(a,id,val);load(tab)}
+db.auth.getSession().then(({data})=>{if(data.session)start()});
+</script></body></html>

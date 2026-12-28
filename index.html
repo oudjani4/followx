@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>FollowX</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>body{font-family:system-ui;background:#f8fafc;max-width:480px;margin:auto;padding:14px}.c{background:#fff;border:1px solid #e2e8f0;border-radius:14px;padding:14px;margin:10px 0}input,select,button{width:100%;box-sizing:border-box;padding:12px;margin:5px 0;border-radius:10px;border:1px solid #cbd5e1;font-size:15px}button{background:#2563eb;color:#fff;border:0;font-weight:700}code{word-break:break-all}a{display:block;text-align:center;padding:10px}</style></head><body>
+<h2>🔄 FollowX</h2><div id="app">...</div>
+<script>
+const URL_='https://pjdyadpqxwirshybudyq.supabase.co', KEY='sb_publishable_eGDiTqLoJbvAH7HFvif63Q_T428aWIi';
+const db=supabase.createClient(URL_,KEY), app=document.getElementById('app');
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+async function run(p){const {data,error}=await p;if(error){alert(error.message);throw error}return data}
+async function show(){
+ const {data:{session}}=await db.auth.getSession();
+ if(!session){app.innerHTML=`<div class="c"><input id="u" placeholder="اسم المستخدم (للتسجيل)"><input id="t" placeholder="يوزر تيك توك"><input id="i" placeholder="يوزر انستقرام"><input id="e" type="email" placeholder="الإيميل"><input id="p" type="password" placeholder="كلمة المرور"><button onclick="auth(0)">دخول</button><button onclick="auth(1)">حساب جديد</button></div>`;return}
+ const me=await run(db.from('fx_profiles').select('*').single());
+ const task=(await run(db.rpc('fx_next_task')))[0];
+ const packs=await run(db.from('fx_packs').select('*').order('id'));
+ const link=task?(task.platform==='tiktok'?'https://www.tiktok.com/@':'https://www.instagram.com/')+encodeURIComponent(task.target):'';
+ app.innerHTML=`<div class="c">@${esc(me.username)} — <b>${me.points}</b> نقطة</div>
+ <div class="c"><b>💰 اكسب</b>${task?`<p>${task.kind==='follow'?'تابع':'أعجب بحساب'} @${esc(task.target)} (${esc(task.platform)})</p><a href="${link}" target="_blank" rel="noopener">① افتح الحساب</a><button onclick="claim(${task.id})">② أكملت</button>`:'<p>لا توجد مهام</p>'}</div>
+ <div class="c"><b>📈 اطلب</b><select id="pl"><option value="tiktok">تيك توك</option><option value="instagram">انستقرام</option></select><select id="k"><option value="follow">متابعين</option><option value="like">إعجابات</option></select><input id="tg" placeholder="اليوزر بدون @"><input id="q" type="number" value="5" min="1" max="100"><button onclick="order()">اطلب (10 نقاط للواحد)</button></div>
+ <div class="c"><b>💎 المتجر</b>${packs.map(p=>`<button onclick="buy(${p.id})">${esc(p.name)}: ${p.points} نقطة = ${p.price_ton} TON</button>`).join('')}<div id="pay"></div></div>
+ <button onclick="db.auth.signOut().then(show)">خروج</button>`;
+}
+const v=id=>document.getElementById(id).value.trim();
+async function auth(isNew){
+ const c={email:v('e'),password:v('p')};
+ const d=await run(isNew?db.auth.signUp({...c,options:{data:{username:v('u'),tiktok:v('t'),instagram:v('i')}}}):db.auth.signInWithPassword(c));
+ if(!d.session)alert('أكّد الإيميل ثم ادخل');show();
+}
+async function claim(id){await run(db.rpc('fx_claim',{p_task:id}));show()}
+async function order(){await run(db.rpc('fx_create_task',{p_platform:v('pl'),p_kind:v('k'),p_target:v('tg').replace('@',''),p_qty:+v('q')}));alert('تم');show()}
+async function buy(id){
+ const o=await run(db.rpc('fx_order',{p_pack:id}));
+ const s=await run(db.from('fx_settings').select('wallet').single());
+ const nano=Math.round(o.price_ton*1e9);
+ document.getElementById('pay').innerHTML=`<p>أرسل <b>${o.price_ton} TON</b> إلى:</p><code>${esc(s.wallet)}</code><p>التعليق (إجباري): <b>FX-${o.id}</b></p><a href="ton://transfer/${s.wallet}?amount=${nano}&text=FX-${o.id}">افتح المحفظة</a><button onclick="verify(${o.id})">دفعت — تحقق</button>`;
+}
+async function verify(id){const ok=await run(db.rpc('fx_verify',{p_order:id}));if(ok){alert('تمت إضافة النقاط');show()}else alert('لم تظهر المعاملة بعد، انتظر دقيقة ثم أعد المحاولة')}
+show();
+</script></body></html>
